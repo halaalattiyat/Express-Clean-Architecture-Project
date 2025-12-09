@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title><%= title %></title>
+    <link rel='stylesheet' href='/stylesheets/style.css' />
+    <script src="/socket.io/socket.io.js"></script>
+    <style>
+        .container { max-width: 600px; margin: 40px auto; padding: 20px; border: 1px solid #ddd; border-radius: 8px; }
+        ul { list-style: none; padding: 0; }
+        li { padding: 8px 0; border-bottom: 1px dashed #eee; display: flex; justify-content: space-between; }
+        li:last-child { border-bottom: none; }
+        .new-user { background-color: #e6ffe6; padding: 5px; border-radius: 4px; transition: background-color 2s ease-out; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1><%= title %></h1>
+        <p>Go to <a href="/register">/register</a> to add a new user.</p>
+        
+        <h2>Registered Users (Real-time)</h2>
+        <ul id="user-list">
+            <% users.forEach(function(user) { %>
+                <li data-id="<%= user.id %>">
+                    <strong><%= user.name %></strong> 
+                    <span>Registered: <%= new Date(user.registeredAt).toLocaleString() %></span>
+                </li>
+            <% }); %>
+        </ul>
+    </div>
+
+    <script>
+        const socket = io();
+        const userList = document.getElementById('user-list');
+
+        // 4) WebSocket/Socket.io Implementation
+        socket.on('newUser', (userData) => {
+            console.log('New user received from socket:', userData);
+            
+            // Format the date for display
+            const formattedDate = new Date(userData.registeredAt).toLocaleString();
+
+            // Create new list item
+            const listItem = document.createElement('li');
+            listItem.setAttribute('data-id', userData.id);
+            listItem.classList.add('new-user'); // Highlight new user
+            listItem.innerHTML = `<strong>${userData.name}</strong> <span>Registered: ${formattedDate}</span>`;
+
+            // Add to the top of the list
+            userList.prepend(listItem);
+
+            // Remove highlight class after a short delay
+            setTimeout(() => {
+                listItem.classList.remove('new-user');
+            }, 3000);
+        });
+
+    </script>
+</body>
+</html>

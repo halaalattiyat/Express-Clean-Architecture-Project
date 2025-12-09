@@ -1,0 +1,22 @@
+<h1>Registered Users</h1>
+
+<p><a href="/register">Register New User</a></p>
+
+<table border="1">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Joined At</th>
+        </tr>
+    </thead>
+    <tbody>
+        <% users.forEach(function(user) { %>
+            <tr>
+                <td><%= user.name %></td>
+                <td><%= user.email %></td>
+                <td><%= new Date(user.createdAt).toLocaleString() %></td>
+            </tr>
+        <% }); %>
+    </tbody>
+</table>

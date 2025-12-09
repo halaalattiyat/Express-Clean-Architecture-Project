@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title><%= title %></title>
+    <link rel='stylesheet' href='/stylesheets/style.css' />
+    <style>
+        .container { max-width: 400px; margin: 40px auto; padding: 20px; border: 1px solid #ddd; border-radius: 8px; }
+        form div { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input[type="text"], input[type="email"] { width: 100%; padding: 10px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
+        button { padding: 10px 15px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background-color: #0056b3; }
+        #message { margin-top: 20px; padding: 10px; border-radius: 4px; display: none; }
+        .success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1><%= title %></h1>
+        <p><a href="/">Back to user list</a></p>
+
+        <form id="registration-form">
+            <div>
+                <label for="name">Name</label>
+                <input type="text" id="name" name="name" required>
+            </div>
+            <div>
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" required>
+            </div>
+            <button type="submit">Register</button>
+        </form>
+
+        <div id="message"></div>
+    </div>
+
+    <script>
+        document.getElementById('registration-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const form = e.target;
+            const name = form.elements['name'].value;
+            const email = form.elements['email'].value;
+            const messageDiv = document.getElementById('message');
+
+            messageDiv.style.display = 'none';
+            messageDiv.className = '';
+
+            try {
+                const response = await fetch('/api/users', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ name, email }),
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    messageDiv.classList.add('success');
+                    messageDiv.innerHTML = `Success! User <strong>${data.name}</strong> registered. Go to the <a href="/">home page</a> to see the real-time update.`;
+                    // Clear form
+                    form.reset(); 
+                } else {
+                    // Handle API errors (e.g., 409 Conflict for duplicate email)
+                    messageDiv.classList.add('error');
+                    messageDiv.innerHTML = `Error: ${data.message || 'An unknown error occurred.'}`;
+                }
+            } catch (error) {
+                console.error('Fetch error:', error);
+                messageDiv.classList.add('error');
+                messageDiv.innerHTML = 'Network error. Could not connect to the server.';
+            } finally {
+                messageDiv.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>
